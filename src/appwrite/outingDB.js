@@ -75,7 +75,7 @@ class Outing{
         )
     }
 
-    async getPublicOutings(userIds){
+    async getPublicOutings(coordinates){
         
     }
 }

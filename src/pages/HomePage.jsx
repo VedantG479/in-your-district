@@ -1,32 +1,17 @@
-import { Search, Plus, LocateFixed} from "lucide-react";
+import { Search, Plus, LocateFixed } from "lucide-react";
 import logo from '../assets/logo.png'
 import Outing from "../components/Outing";
-import { useSelector } from "react-redux";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Dropdown from "../components/Dropdown";
 import SearchAi from "../components/SearchAi";
 import Feed from "../components/Feed";
-import NotAuthenticatedPage from "./NotAuthenticatedPage";
-import usersDB from "../appwrite/usersDB";
+import { useLoaderData } from "react-router";
 
 export default function HomePage() {
-    const { isAuthenticated, userData } = useSelector(state => state.auth)
-    const authenticatedUser = JSON.parse(userData)
+    const {followingList, outings} = useLoaderData()
+    const [user, setUser] = useState(null)
 
-    const [ activeUsers, setActiveUsers ] = useState([])
-    const [ user, setUser] = useState(null)
-
-    useEffect(() => {
-        if(!isAuthenticated)    return
-        async function fetchUsers(){
-            const followingList = authenticatedUser.following
-            let users = await usersDB.fetchUserWithOutings(authenticatedUser.$id)
-            setActiveUsers(users)
-        }
-        fetchUsers()
-    }, [])
-
-    return isAuthenticated ? (
+    return (
         <div className="relative h-screen overflow-hidden bg-[#0B0D11] font-[Inter]">
             <div className="absolute inset-0 bg-[#0F1115]">
                 <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:28px_28px]" />
@@ -54,7 +39,7 @@ export default function HomePage() {
                                 Add Outing
                             </p>
                         </div>
-                        <Feed activeUsers={activeUsers} setUser={setUser}/>
+                        <Feed followingList={followingList} setUser={setUser} />
                     </div>
                 </div>
 
@@ -62,18 +47,18 @@ export default function HomePage() {
                     <button className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] shadow-[0_8px_20px_rgba(0,0,0,0.12)] backdrop-blur-xl">
                         <Search size={18} className="text-white" />
                     </button>
-                    <Dropdown/>
+                    <Dropdown />
                 </div>
             </div>
 
-            {user && <Outing user={user} setUser={setUser}/>}
+            {user && <Outixng user={user} setUser={setUser} />}
 
             <div className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4">
                 <button className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl">
                     <LocateFixed size={20} className="text-white" />
                 </button>
-                <SearchAi/>
+                <SearchAi />
             </div>
         </div>
-    ) : <NotAuthenticatedPage/>
+    )
 }

@@ -1,4 +1,4 @@
-import { LogOut, User2, UserRound } from "lucide-react"
+import { LogIn, LogOut, User2, UserRound } from "lucide-react"
 import { useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import auth from "../appwrite/auth"
@@ -7,16 +7,16 @@ import { useNavigate } from "react-router"
 
 export default function Dropdown() {
     const [showProfileDropdown, setShowProfileDropdown] = useState(false)
+    const { isAuthenticated } = useSelector(state => state.auth)
     const dispatch = useDispatch()
     const navigate = useNavigate()
 
     const logoutHandler = async () => {
-        try{
+        try {
             await auth.logoutUser()
             dispatch(logoutStore())
-            navigate('/')
         }
-        catch(error){
+        catch (error) {
             console.log('error logging out user: ', error)
         }
     }
@@ -44,17 +44,33 @@ export default function Dropdown() {
 
                         <div className="h-px bg-white/10" />
 
-                        <button
-                            className="flex w-full items-center gap-3 px-4 py-3 text-left transition-all duration-200 hover:bg-[#ff5c5c]/10"
-                            onClick={logoutHandler}>
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ff5c5c]/10">
-                                <LogOut size={16} className="text-[#ff7b7b]" />
-                            </div>
+                        {
+                            isAuthenticated ? (
+                                <button
+                                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-all duration-200 hover:bg-[#ff5c5c]/10"
+                                    onClick={logoutHandler}>
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ff5c5c]/10">
+                                        <LogOut size={16} className="text-[#ff7b7b]" />
+                                    </div>
 
-                            <span className="text-[14px] font-medium tracking-[-0.02em] text-[#ff7b7b]">
-                                Logout
-                            </span>
-                        </button>
+                                    <span className="text-[14px] font-medium tracking-[-0.02em] text-[#ff7b7b]">
+                                        Logout
+                                    </span>
+                                </button>
+                            ) : (
+                                <button
+                                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-all duration-200 hover:bg-[#40B983]/10"
+                                    onClick={() => navigate('/auth')}>
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#40B983]/10">
+                                        <LogIn size={16} className="text-[#7EE8C1]" />
+                                    </div>
+
+                                    <span className="text-[14px] font-medium tracking-[-0.02em] text-[#7EE8C1]">
+                                        Login
+                                    </span>
+                                </button>
+                            )
+                        }
                     </div>
                 )}
             </div>
