@@ -3,7 +3,9 @@ const config = {
     appwriteProjectID: String(import.meta.env.VITE_APPWRITE_PROJECT_ID), 
     appwriteDatabaseID: String(import.meta.env.VITE_APPWRITE_DATABASE_ID), 
     appwriteUsersTableID: String(import.meta.env.VITE_APPWRITE_USERS_TABLE_ID), 
-    appwritePostsTableID: String(import.meta.env.VITE_APPWRITE_POSTS_TABLE_ID)
+    appwriteOutingsTableID: String(import.meta.env.VITE_APPWRITE_OUTINGS_TABLE_ID), 
+    appwriteFollowsTableID: String(import.meta.env.VITE_APPWRITE_FOLLOWS_TABLE_ID), 
+    appwriteLikesTableID: String(import.meta.env.VITE_APPWRITE_LIKES_TABLE_ID)
 }
 
 export default config

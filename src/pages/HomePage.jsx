@@ -1,6 +1,6 @@
 import { Search, Plus, LocateFixed} from "lucide-react";
 import logo from '../assets/logo.png'
-import Story from "../components/Story";
+import Outing from "../components/Outing";
 import { useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import Dropdown from "../components/Dropdown";
@@ -20,11 +20,7 @@ export default function HomePage() {
         if(!isAuthenticated)    return
         async function fetchUsers(){
             const followingList = authenticatedUser.following
-            let users = []
-            for(const followingUser of followingList){
-                const tempUser = await usersDB.getUser(followingUser)
-                if(tempUser.activePost)   users.push(tempUser)
-            }
+            let users = await usersDB.fetchUserWithOutings(authenticatedUser.$id)
             setActiveUsers(users)
         }
         fetchUsers()
@@ -55,7 +51,7 @@ export default function HomePage() {
                                 </button>
                             </div>
                             <p className="text-[11px] font-medium text-white/60">
-                                Your story
+                                Add Outing
                             </p>
                         </div>
                         <Feed activeUsers={activeUsers} setUser={setUser}/>
@@ -70,7 +66,7 @@ export default function HomePage() {
                 </div>
             </div>
 
-            {user && <Story setUser={setUser}/>}
+            {user && <Outing user={user} setUser={setUser}/>}
 
             <div className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4">
                 <button className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl">

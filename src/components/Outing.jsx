@@ -1,7 +1,15 @@
 import { Heart, Bookmark, Pause, X } from "lucide-react";
 import profile from '../assets/profile.png'
+import { useEffect } from "react";
 
-export default function Story({setUser}) {
+export default function Outing({user, setUser}) {
+  useEffect(() => {
+    async function fetchPosts(){
+
+    }
+    fetchPosts()
+  })
+
   return (
     <div className="absolute left-14 top-[145px] z-20 h-[660px] w-[330px] overflow-hidden rounded-[24px] border border-white/10 bg-black shadow-[0_25px_80px_rgba(0,0,0,0.45)]">
       <img
@@ -28,7 +36,7 @@ export default function Story({setUser}) {
             <div>
               <div className="flex items-center gap-1.5">
                 <h3 className="text-[14px] font-semibold tracking-[-0.03em] text-white">
-                  Ananya
+                  {user.username}
                 </h3>
                 <span className="text-[11px] text-white/50">
                   4h

@@ -34,7 +34,13 @@ class AuthService{
     }
 
     async getCurrentUser(){
-        return this.account.get()
+        try{
+            const user = this.account.get()
+            return user
+        }
+        catch(error){
+            return null
+        }
     }
 }
 
