@@ -1,24 +1,53 @@
 import { Search, Plus, LocateFixed } from "lucide-react";
+import L from "leaflet"
 import logo from '../assets/logo.png'
 import Outing from "../components/Outing";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Dropdown from "../components/Dropdown";
 import SearchAi from "../components/SearchAi";
 import Feed from "../components/Feed";
 import { useLoaderData } from "react-router";
 
 export default function HomePage() {
-    const {followingList, outings} = useLoaderData()
+    const { followingList, outings } = useLoaderData()
+    const mapRef = useRef(null)
     const [user, setUser] = useState(null)
+
+    useEffect(() => {
+        if (!mapRef.current) return;
+
+        const map = L.map(mapRef.current, {
+            zoomControl: false
+        }).setView(
+            [18.5204, 73.8567],
+            13
+        );
+
+        L.tileLayer(
+            "https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png",
+            {
+                attribution: "&copy; Stadia Maps",
+            }
+        ).addTo(map);
+
+        L.control.zoom({
+            position: "bottomleft",
+        }).addTo(map);
+
+        return () => {
+            map.remove();
+        };
+    }, []);
 
     return (
         <div className="relative h-screen overflow-hidden bg-[#0B0D11] font-[Inter]">
-            <div className="absolute inset-0 bg-[#0F1115]">
-                <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:28px_28px]" />
+            <div className="absolute inset-0 z-0">
+                <div ref={mapRef} className="h-full w-full" />
             </div>
 
-            <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-black/50" />
+            <div className="absolute inset-0 z-10 opacity-[0.06] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:28px_28px] pointer-events-none" />
 
+            <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/10 via-black/20 to-black/50 pointer-events-none" />
             <div className="absolute top-6 left-6 right-6 z-30 flex items-start justify-between">
                 <div className="flex items-center">
                     <img
