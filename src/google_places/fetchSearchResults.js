@@ -1,7 +1,7 @@
 import { API_KEY } from "../config/config"
 import store from "../store/store"
 
-async function loadSearchPlaceData(searchPlaceInput) {
+async function fetchSearchResults(searchPlaceInput) {
     let state = store.getState()
     let { lat, lon } = state.location
 
@@ -35,4 +35,4 @@ async function loadSearchPlaceData(searchPlaceInput) {
     return data.suggestions.slice(0, 5)
 }
 
-export default loadSearchPlaceData
+export default fetchSearchResults

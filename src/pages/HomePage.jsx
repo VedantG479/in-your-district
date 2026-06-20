@@ -2,29 +2,38 @@ import { Plus, LocateFixed, Search } from "lucide-react";
 import L from "leaflet"
 import logo from '../assets/logo.png'
 import Outing from "../components/Outing";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Dropdown from "../components/Dropdown";
 import SearchAi from "../components/SearchAi";
 import Feed from "../components/Feed";
 import { useLoaderData } from "react-router";
 import SearchPlace from "../components/SearchPlace";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setLocation } from "../store/locationSlice";
 
 export default function HomePage() {
     const { followingList, outings } = useLoaderData()
     const mapRef = useRef(null)
+    const leafletMapRef = useRef(null)
+    const markerRef = useRef(null)
     const [user, setUser] = useState(null)
     const dispatch = useDispatch()
+    const { locationPresent, lat, lon } = useSelector(state => state.location)
+
+    const customIcon = L.divIcon({
+        html: `<div class="w-6 h-6 rounded-full bg-[#D9916B] border-2 border-white"></div>`,
+        className: "",
+        iconSize: [16, 16],
+    });
 
     useEffect(() => {
         if (!mapRef.current) return;
 
-        const map = L.map(mapRef.current, {
+        leafletMapRef.current = L.map(mapRef.current, {
             zoomControl: false
         }).setView(
             [18.5204, 73.8567],
-            13
+            16
         );
 
         L.tileLayer(
@@ -32,12 +41,33 @@ export default function HomePage() {
             {
                 attribution: "&copy; Stadia Maps",
             }
-        ).addTo(map);
+        ).addTo(leafletMapRef.current);
 
         L.control.zoom({
             position: "bottomleft",
-        }).addTo(map);
+        }).addTo(leafletMapRef.current);
 
+        getLocation()
+
+        return () => {
+            leafletMapRef.current.remove();
+        };
+    }, []);
+
+    const flyUser = useCallback((latitude, longitude, markerRequired = false) => {
+        leafletMapRef.current.flyTo(
+            [latitude, longitude],
+            16,
+            {
+                duration: 1.5
+            }
+        )
+
+        if (markerRef.current) markerRef.current.remove()
+        if (markerRequired) markerRef.current = L.marker([latitude, longitude], {icon: customIcon}).addTo(leafletMapRef.current);
+    }, [])
+
+    const getLocation = () => {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
@@ -54,11 +84,7 @@ export default function HomePage() {
                 }
             );
         }
-
-        return () => {
-            map.remove();
-        };
-    }, []);
+    }
 
     return (
         <div className="relative h-screen overflow-hidden bg-[#0B0D11] font-[Inter]">
@@ -94,7 +120,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex items-center gap-3 mt-5 mr-5">
-                    <SearchPlace />
+                    <SearchPlace flyUser={flyUser} />
                     <Dropdown />
                 </div>
             </div>
@@ -102,7 +128,13 @@ export default function HomePage() {
             {user && <Outing user={user} setUser={setUser} />}
 
             <div className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4">
-                <button className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl">
+                <button className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl" onClick={() => {
+                    if (!locationPresent) getLocation()
+
+                    if (!locationPresent) return
+
+                    flyUser(lat, lon)
+                }}>
                     <LocateFixed size={20} className="text-white" />
                 </button>
                 <SearchAi />

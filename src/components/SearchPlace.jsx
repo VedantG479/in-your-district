@@ -1,9 +1,10 @@
 import { Search } from "lucide-react";
-import { useEffect, useState } from "react";
-import loadSearchPlaceData from "../loader/loadSearchPlaceData";
+import { useCallback, useEffect, useState } from "react";
+import fetchSearchResults from "../google_places/fetchSearchResults";
 import useDebounce from "../utils/useDebounce";
+import fetchPlaceCoordinates from "../google_places/fetchPlaceCoordinates";
 
-export default function SearchPlace({ hovering }) {
+export default function SearchPlace({ flyUser }) {
     const [searchInput, setSearchInput] = useState('')
     const debouncedSearchInput = useDebounce(searchInput)
     const [searchResults, setSearchResults] = useState([])
@@ -15,12 +16,17 @@ export default function SearchPlace({ hovering }) {
                 setSearchResults([])
                 return
             }
-            const results = await loadSearchPlaceData(debouncedSearchInput)
+            const results = await fetchSearchResults(debouncedSearchInput)
             setSearchResults(results)
             console.log(results)
         }
         search()
     }, [debouncedSearchInput]);
+
+    const locatePlace = async (placeId) => {
+        const {lat, lon} = await fetchPlaceCoordinates(placeId)
+        flyUser(lat, lon, true)
+    }
 
     return (
         <div className="group relative flex items-center">
@@ -45,7 +51,11 @@ export default function SearchPlace({ hovering }) {
                         return (
                             <button
                                 key={placePrediction.placeId}
-                                className="flex w-full items-start gap-4 px-4 py-4 text-left transition-all duration-200 hover:bg-white/[0.05]">
+                                className="flex w-full items-start gap-4 px-4 py-4 text-left transition-all duration-200 hover:bg-white/[0.05]"
+                                onClick={() => {
+                                    locatePlace(placePrediction.placeId)
+                                    setSearchInput('') 
+                                }}>
                                 <div className="min-w-0 flex-1">
                                     <h3 className="truncate text-[14px] font-medium tracking-[-0.03em] text-white">
                                         {placePrediction.structuredFormat.mainText.text}
