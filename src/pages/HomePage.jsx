@@ -1,4 +1,4 @@
-import { Search, Plus, LocateFixed } from "lucide-react";
+import { Plus, LocateFixed, Search } from "lucide-react";
 import L from "leaflet"
 import logo from '../assets/logo.png'
 import Outing from "../components/Outing";
@@ -7,11 +7,15 @@ import Dropdown from "../components/Dropdown";
 import SearchAi from "../components/SearchAi";
 import Feed from "../components/Feed";
 import { useLoaderData } from "react-router";
+import SearchPlace from "../components/SearchPlace";
+import { useDispatch } from "react-redux";
+import { setLocation } from "../store/locationSlice";
 
 export default function HomePage() {
     const { followingList, outings } = useLoaderData()
     const mapRef = useRef(null)
     const [user, setUser] = useState(null)
+    const dispatch = useDispatch()
 
     useEffect(() => {
         if (!mapRef.current) return;
@@ -33,6 +37,23 @@ export default function HomePage() {
         L.control.zoom({
             position: "bottomleft",
         }).addTo(map);
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    dispatch(setLocation({ lat: pos.coords.latitude, lon: pos.coords.longitude, }))
+                },
+                (error) => {
+                    console.error("Error code:", error.code);
+                    console.error("Error message:", error.message);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0,
+                }
+            );
+        }
 
         return () => {
             map.remove();
@@ -73,14 +94,12 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex items-center gap-3 mt-5 mr-5">
-                    <button className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] shadow-[0_8px_20px_rgba(0,0,0,0.12)] backdrop-blur-xl">
-                        <Search size={18} className="text-white" />
-                    </button>
+                    <SearchPlace />
                     <Dropdown />
                 </div>
             </div>
 
-            {user && <Outixng user={user} setUser={setUser} />}
+            {user && <Outing user={user} setUser={setUser} />}
 
             <div className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4">
                 <button className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl">

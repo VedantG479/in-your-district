@@ -8,4 +8,6 @@ const config = {
     appwriteLikesTableID: String(import.meta.env.VITE_APPWRITE_LIKES_TABLE_ID)
 }
 
+export const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+
 export default config
