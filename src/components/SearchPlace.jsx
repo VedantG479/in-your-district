@@ -4,11 +4,10 @@ import fetchSearchResults from "../google_places/fetchSearchResults";
 import useDebounce from "../utils/useDebounce";
 import fetchPlaceCoordinates from "../google_places/fetchPlaceCoordinates";
 
-export default function SearchPlace({ flyUser }) {
+export default function SearchPlace({ flyUser, setSelectedPlaceId }) {
     const [searchInput, setSearchInput] = useState('')
     const debouncedSearchInput = useDebounce(searchInput)
     const [searchResults, setSearchResults] = useState([])
-    const [selectedPlace, setSelectedPlace] = useState(null)
 
     useEffect(() => {
         async function search() {
@@ -25,6 +24,7 @@ export default function SearchPlace({ flyUser }) {
 
     const locatePlace = async (placeId) => {
         const {lat, lon} = await fetchPlaceCoordinates(placeId)
+        setSelectedPlaceId(placeId)
         flyUser(lat, lon, true)
     }
 
@@ -53,6 +53,7 @@ export default function SearchPlace({ flyUser }) {
                                 key={placePrediction.placeId}
                                 className="flex w-full items-start gap-4 px-4 py-4 text-left transition-all duration-200 hover:bg-white/[0.05]"
                                 onClick={() => {
+                                    setSelectedPlaceId(null)
                                     locatePlace(placePrediction.placeId)
                                     setSearchInput('') 
                                 }}>

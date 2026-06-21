@@ -10,13 +10,18 @@ import { useLoaderData } from "react-router";
 import SearchPlace from "../components/SearchPlace";
 import { useDispatch, useSelector } from "react-redux";
 import { setLocation } from "../store/locationSlice";
+import PlaceCard from "../components/PlaceCard";
 
 export default function HomePage() {
     const { followingList, outings } = useLoaderData()
+
     const mapRef = useRef(null)
     const leafletMapRef = useRef(null)
     const markerRef = useRef(null)
+
     const [user, setUser] = useState(null)
+    const [selectedPlaceId, setSelectedPlaceId] = useState(null)
+
     const dispatch = useDispatch()
     const { locationPresent, lat, lon } = useSelector(state => state.location)
 
@@ -64,7 +69,7 @@ export default function HomePage() {
         )
 
         if (markerRef.current) markerRef.current.remove()
-        if (markerRequired) markerRef.current = L.marker([latitude, longitude], {icon: customIcon}).addTo(leafletMapRef.current);
+        if (markerRequired) markerRef.current = L.marker([latitude, longitude], { icon: customIcon }).addTo(leafletMapRef.current);
     }, [])
 
     const getLocation = () => {
@@ -120,12 +125,17 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex items-center gap-3 mt-5 mr-5">
-                    <SearchPlace flyUser={flyUser} />
+                    <SearchPlace flyUser={flyUser} setSelectedPlaceId={setSelectedPlaceId}/>
                     <Dropdown />
                 </div>
             </div>
 
             {user && <Outing user={user} setUser={setUser} />}
+            {selectedPlaceId && 
+                <div className="absolute right-8 top-[110px] z-5">
+                    <PlaceCard flyUser={flyUser} selectedPlaceId={selectedPlaceId}/>
+                </div>
+            }
 
             <div className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4">
                 <button className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl" onClick={() => {
@@ -133,6 +143,7 @@ export default function HomePage() {
 
                     if (!locationPresent) return
 
+                    setSelectedPlaceId(null)
                     flyUser(lat, lon)
                 }}>
                     <LocateFixed size={20} className="text-white" />
