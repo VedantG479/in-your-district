@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit"
 
 const initialState = {
     isAuthenticated: false,
-    userData: null
+    userId: null
 }
 
 const authSlice = createSlice({
@@ -11,11 +11,11 @@ const authSlice = createSlice({
     reducers: {
         loginStore: (state, action) => {
             state.isAuthenticated = true
-            state.userData = action.payload
+            state.userId = action.payload
         }, 
         logoutStore: (state) => {
             state.isAuthenticated = false
-            state.userData = null
+            state.userId = null
         }
     }
 })

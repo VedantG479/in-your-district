@@ -7,7 +7,7 @@ import Dropdown from "../components/Dropdown";
 import SearchAi from "../components/SearchAi";
 import Feed from "../components/Feed";
 import { useLoaderData } from "react-router";
-import Search from "../components/Search";
+import SearchBar from "../components/SearchBar";
 import { useDispatch, useSelector } from "react-redux";
 import { setLocation } from "../store/locationSlice";
 import PlaceCard from "../components/PlaceCard";
@@ -19,7 +19,7 @@ export default function HomePage() {
     const leafletMapRef = useRef(null)
     const markerRef = useRef(null)
 
-    const [user, setUser] = useState(null)
+    const [outing, setOuting] = useState(null)
     const [selectedPlaceId, setSelectedPlaceId] = useState(null)
 
     const dispatch = useDispatch()
@@ -33,7 +33,7 @@ export default function HomePage() {
         leafletMapRef.current = L.map(mapRef.current, {
             zoomControl: false
         }).setView(
-            locationPresent ? [lat, lon] : [18.5204, 73.8567],
+            [lat, lon],
             16
         );
 
@@ -106,17 +106,17 @@ export default function HomePage() {
                         className="h-[100px]"
                         src={logo} />
                     <div className="flex items-center gap-4">
-                        <Feed outings={outings} setUser={setUser} /> 
+                        <Feed outings={outings} setOuting={setOuting} /> 
                     </div>
                 </div>
 
                 <div className="flex items-center gap-3 mt-5 mr-5">
-                    <Search flyUser={flyUser} setSelectedPlaceId={setSelectedPlaceId} />
+                    <SearchBar flyUser={flyUser} setSelectedPlaceId={setSelectedPlaceId} />
                     <Dropdown />
                 </div>
             </div>
 
-            {user && <Outing user={user} setUser={setUser} />}
+            {outing && <Outing outing={outing} setOuting={setOuting} />}
             {selectedPlaceId &&
                 <div className="absolute right-8 top-[110px] z-5">
                     <PlaceCard flyUser={flyUser} selectedPlaceId={selectedPlaceId} />

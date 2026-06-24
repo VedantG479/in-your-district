@@ -21,11 +21,12 @@ export default function AddOutingModal({place, setShowCreateOuting}) {
     const handleSubmit = async () => {
         try {
             setUploading(true);
-            const uploadedImages = await cloudinaryService.uploadImages(images);
-            let coordinates = {
-                lat: place.lat, 
-                lon: place.lon
-            }
+            let uploadedImages = await cloudinaryService.uploadImages(images);
+            uploadedImages = uploadedImages.map(uploadedImage => uploadedImage.url)
+            let coordinates = [
+                place.lat,
+                place.lon
+            ]
             await outingDB.addOuting(coordinates, userId, uploadedImages)
             setShowCreateOuting(false);
         } 

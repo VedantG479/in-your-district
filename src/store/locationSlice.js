@@ -2,8 +2,8 @@ import { createSlice } from "@reduxjs/toolkit"
 
 const initialState = {
     locationPresent: false,
-    lat: 0,
-    lon: 0
+    lat: 18.5204,
+    lon: 73.8567
 }
 
 const locationSlice = createSlice({

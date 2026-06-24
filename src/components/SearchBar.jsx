@@ -7,7 +7,7 @@ import usersDB from "../appwrite/usersDB";
 import { useSelector } from "react-redux";
 import followsDB from "../appwrite/followsDB";
 
-export default function Search({ flyUser, setSelectedPlaceId }) {
+export default function SearchBar({ flyUser, setSelectedPlaceId }) {
     const [searchInput, setSearchInput] = useState('')
     const debouncedSearchInput = useDebounce(searchInput)
     const [searchResults, setSearchResults] = useState([])
@@ -25,18 +25,24 @@ export default function Search({ flyUser, setSelectedPlaceId }) {
             let results = []
             if(isAuthenticated && debouncedSearchInput.startsWith('@')){
                 results = await usersDB.searchUser(debouncedSearchInput.substring(1), userId)
-                for(const result of results){
-                    const isFollowing = await followsDB.checkUserFollows(userId, result.$id)
-                    result.isFollowing = isFollowing
-                }
+                results = results.rows
+
+                await Promise.all(
+                    results.map(async (result) => {
+                        const isFollowing = await followsDB.checkUserFollows(userId, result.$id);
+                        result.isFollowing = isFollowing.total > 0;
+                    })
+                );
+                
                 setSearchingUser(true)
+                setSearchResults(results)
             }
             else{
                 results = await fetchSearchResults(debouncedSearchInput)
                 setSearchingUser(false)
+                console.log(results)
+                setSearchResults(results)
             }
-            setSearchResults(results)
-            console.log(results)
         }
         search()
     }, [debouncedSearchInput]);
@@ -49,10 +55,16 @@ export default function Search({ flyUser, setSelectedPlaceId }) {
 
     const followUser = async (followId) => {
         await followsDB.followUser(userId, followId)
+        setSearchResults(searchResults.map(user => 
+            user.$id === followId ? { ...user, isFollowing: true } : user
+        ))
     }
 
     const unfollowUser = async (unfollowId) => {
         await followsDB.unFollowUser(userId, unfollowId)
+        setSearchResults(searchResults.map(user => 
+            user.$id === unfollowId ? { ...user, isFollowing: false } : user
+        ))
     }
 
     return (
@@ -96,12 +108,12 @@ export default function Search({ flyUser, setSelectedPlaceId }) {
                         );
                     })}
                     {searchingUser && searchResults.map((user) => {
-                        <button 
+                        return (<button 
                             key={user.$id}
                             className="flex w-full items-center justify-between px-4 py-4 text-left transition-all duration-200 hover:bg-white/[0.05]">
                             <div className="flex min-w-0 items-center gap-3">
                                 <img
-                                    src={user.profileImage}
+                                    src={`https://i.pravatar.cc/150?img=1`}
                                     alt=""
                                     className="h-11 w-11 rounded-full object-cover border border-white/10"/>
                                 <div className="min-w-0">
@@ -127,7 +139,7 @@ export default function Search({ flyUser, setSelectedPlaceId }) {
                                     + Follow
                                 </button>
                             )}
-                        </button>
+                        </button>)
                     })}
                 </div>
             )}

@@ -79,52 +79,21 @@ class Outing {
             Date.now() - 24 * 60 * 60 * 1000
         ).toISOString();
 
-        let publicOutings = []
+        const query = [
+            Query.createdAfter(twentyFourHoursAgo),
+            Query.orderAsc('$id'),
+            Query.orderAsc('$createdAt')
+        ]
+        if(userIds.length > 0)  query.push(Query.notContains('creatorId', userIds))
+
         const outings = await this.tablesDB.listRows(
             config.appwriteDatabaseID,
             config.appwriteOutingsTableID,
-            [
-                Query.notContains('creatorId', userIds),
-                Query.createdAfter(twentyFourHoursAgo),
-                Query.orderAsc('$id'),
-                Query.orderAsc('$createdAt')
-            ]
+            query
         )
 
-        // for (const outing of outings) {
-        //     try {
-        //         const creator = await usersDB.getUser(outing.creatorId);
-        //         if (creator.public) publicOutings.push(outing);
-        //     }
-        //     catch (error) {
-        //         console.error(`Could not fetch creator ${outing.creatorId}`, error);
-        //     }
-        // }
-
-        // publicOutings.sort((a, b) => {
-        //     return getDistance(a.coordinates.lat, a.coordinates.lon, coordinates.lat, coordinates.lon) - getDistance(b.coordinates.lat, b.coordinates.lon, coordinates.lat, coordinates.lon)
-        // })
-
-        return publicOutings
+        return outings.length == 0 ? outings : outings.rows
     }
-}
-
-function getDistance(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-
-    const rLat1 = lat1 * Math.PI / 180;
-    const rLat2 = lat2 * Math.PI / 180;
-
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.sin(dLon / 2) * Math.sin(dLon / 2) *
-        Math.cos(rLat1) * Math.cos(rLat2);
-
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-    return R * c;
 }
 
 const outingDB = new Outing()
