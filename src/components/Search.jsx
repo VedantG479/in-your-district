@@ -1,21 +1,40 @@
-import { Search } from "lucide-react";
+import { Search, Check, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import fetchSearchResults from "../google_places/fetchSearchResults";
 import useDebounce from "../utils/useDebounce";
 import fetchPlaceCoordinates from "../google_places/fetchPlaceCoordinates";
+import usersDB from "../appwrite/usersDB";
+import { useSelector } from "react-redux";
+import followsDB from "../appwrite/followsDB";
 
-export default function SearchPlace({ flyUser, setSelectedPlaceId }) {
+export default function Search({ flyUser, setSelectedPlaceId }) {
     const [searchInput, setSearchInput] = useState('')
     const debouncedSearchInput = useDebounce(searchInput)
     const [searchResults, setSearchResults] = useState([])
+    const [searchingUser, setSearchingUser] = useState(false)
+    const {isAuthenticated, userId} = useSelector(state => state.auth)
 
     useEffect(() => {
         async function search() {
             if (!debouncedSearchInput || debouncedSearchInput.length <= 3) {
                 setSearchResults([])
+                setSearchingUser(false)
                 return
             }
-            const results = await fetchSearchResults(debouncedSearchInput)
+
+            let results = []
+            if(isAuthenticated && debouncedSearchInput.startsWith('@')){
+                results = await usersDB.searchUser(debouncedSearchInput.substring(1), userId)
+                for(const result of results){
+                    const isFollowing = await followsDB.checkUserFollows(userId, result.$id)
+                    result.isFollowing = isFollowing
+                }
+                setSearchingUser(true)
+            }
+            else{
+                results = await fetchSearchResults(debouncedSearchInput)
+                setSearchingUser(false)
+            }
             setSearchResults(results)
             console.log(results)
         }
@@ -26,6 +45,14 @@ export default function SearchPlace({ flyUser, setSelectedPlaceId }) {
         const {lat, lon} = await fetchPlaceCoordinates(placeId)
         setSelectedPlaceId(placeId)
         flyUser(lat, lon, true)
+    }
+
+    const followUser = async (followId) => {
+        await followsDB.followUser(userId, followId)
+    }
+
+    const unfollowUser = async (unfollowId) => {
+        await followsDB.unFollowUser(userId, unfollowId)
     }
 
     return (
@@ -46,7 +73,7 @@ export default function SearchPlace({ flyUser, setSelectedPlaceId }) {
             {searchResults.length > 0 && (
                 <div
                     className="absolute right-11 top-full z-50 w-[431px] overflow-hidden rounded-b-3xl border border-white/10 bg-[rgba(18,18,22,0.92)] shadow-[0_20px_50px_rgba(0,0,0,0.35)] backdrop-blur-2xl opacity-0 invisible transition-all duration-300 group-hover:visible group-hover:opacity-100 -mr-8">
-                    {searchResults.map((searchResult) => {
+                    {!searchingUser && searchResults.map((searchResult) => {
                         const { placePrediction } = searchResult;
                         return (
                             <button
@@ -67,6 +94,40 @@ export default function SearchPlace({ flyUser, setSelectedPlaceId }) {
                                 </div>
                             </button>
                         );
+                    })}
+                    {searchingUser && searchResults.map((user) => {
+                        <button 
+                            key={user.$id}
+                            className="flex w-full items-center justify-between px-4 py-4 text-left transition-all duration-200 hover:bg-white/[0.05]">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <img
+                                    src={user.profileImage}
+                                    alt=""
+                                    className="h-11 w-11 rounded-full object-cover border border-white/10"/>
+                                <div className="min-w-0">
+                                    <h3 className="truncate text-[14px] font-medium tracking-[-0.03em] text-white">{user.username}</h3>
+                                    <p className="truncate text-[12px] text-white/45">@{user.username}</p>
+                                </div>
+                            </div>
+
+                            {user.isFollowing ? (
+                                <button className="flex items-center gap-1 rounded-full border border-[#D9916B]/40 bg-[#D9916B]/10 px-3 py-1.5 text-[12px] font-medium text-[#D9916B] transition hover:bg-[#D9916B]/15"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        unfollowUser(user.$id);
+                                    }}>
+                                    ✓ Following
+                                </button>
+                            ) : (
+                                <button className="flex items-center gap-1 rounded-full bg-[#D9916B] px-3 py-1.5 text-[12px] font-medium text-white transition hover:opacity-90"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        followUser(user.$id);
+                                    }}>
+                                    + Follow
+                                </button>
+                            )}
+                        </button>
                     })}
                 </div>
             )}

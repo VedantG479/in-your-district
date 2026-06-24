@@ -25,7 +25,7 @@ export default function LandingPage() {
                 await usersDB.addUser(createdUser.$id, username, email, phone)
                 const createdUserData = await usersDB.getUser(createdUser.$id)
                 dispatch(loginStore(JSON.stringify(createdUserData)))
-                navigate('/home')
+                navigate('/')
             }   
             catch(error){
                 console.log('error creating user: ', error)
@@ -37,7 +37,7 @@ export default function LandingPage() {
                 const loggedInUser = await auth.getCurrentUser()
                 const loggedInUserData = await usersDB.getUser(loggedInUser.$id)
                 dispatch(loginStore(JSON.stringify(loggedInUserData)))
-                navigate('/home')
+                navigate('/')
             }
             catch(error){
                 console.log('error logging in user: ', error)

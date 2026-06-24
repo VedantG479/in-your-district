@@ -2,34 +2,35 @@ import followsDB from "../appwrite/followsDB"
 import outingDB from "../appwrite/outingDB"
 import store from "../store/store"
 
-async function loadHomePageData(){
+async function loadHomePageData() {
     const state = store.getState()
-    const {isAuthenticated, userId} = state.auth
-    //coordinates from store.  => pass to getPublicOutings
+    const { isAuthenticated, userId } = state.auth
+    const { location, lat, lon } = state.location
+    let outings = []
 
-    //if is authenticated, fetch : my outing, following outings, public outings
-    if(isAuthenticated){
-        let outings = []
-        
-        const [myOuting, followingList, publicOutings] = await Promise.all(
-            outingDB.getMyOutings(userId), 
-            followsDB.getFollowingUsers(userId), 
-            outingDB.getPublicOutings()
+    if (isAuthenticated) {
+        const [myOuting, followingList] = await Promise.all(
+            outingDB.getMyOutings(userId),
+            followsDB.getFollowingUsers(userId)
         )
 
-        const followingOutings = await outingDB.getActiveOutings(followingList.rows)
-        outings = [...myOuting.rows, ...followingOutings.rows, ...publicOutings.rows]
-        return {
-            followingList: followingList.rows, 
-            outings
-        }
-    }
+        const followingOutings = await outingDB.getFollowingsOutings(followingList)            
+        outings = [...myOuting.rows, ...followingOutings.rows]
 
-    //else, fetch : public outings
-    const publicOutings = await outingDB.getPublicOutings()
-    return {
-        followingList: [], 
-        outings: [] //publicOutings
+        if(location){
+            const publicOutings = await outingDB.getPublicOutings({lat, lon}, followingList)
+            outings = [...outings, ...publicOutings.rows]
+        }
+
+        return outings
+    }
+    else {
+        if(location){
+            const publicOutings = await outingDB.getPublicOutings({lat, lon}, [])
+            outings = [...outings, ...publicOutings.rows]
+        }
+
+        return outings
     }
 }
 

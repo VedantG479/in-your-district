@@ -1,11 +1,15 @@
-import { Star, X, MapPinned } from "lucide-react";
+import { Star, MapPinned } from "lucide-react";
 import { useEffect, useState } from "react";
 import PlaceCardSkeleton from "../skeleton/PlaceCardSkeleton";
 import fetchPlaceData from "../google_places/fetchPlaceData";
 import getPhoto from "../google_places/getPhoto";
+import AddOutingModal from "./AddOutingModal";
+import { useSelector } from "react-redux";
 
 export default function PlaceCard({flyUser, selectedPlaceId}) {
     const [place, setPlace] = useState(null)
+    const [showCreateOuting, setShowCreateOuting] = useState(false)
+    const {isAuthenticated} = useSelector(state => state.auth)
 
     useEffect(() => {
         if(!selectedPlaceId)    return
@@ -13,6 +17,7 @@ export default function PlaceCard({flyUser, selectedPlaceId}) {
         async function fetchPlace(){
             const tempPlace = await fetchPlaceData(selectedPlaceId)
             setPlace(tempPlace)
+            console.log(tempPlace)
         }
         fetchPlace()
     }, [selectedPlaceId])
@@ -55,7 +60,7 @@ export default function PlaceCard({flyUser, selectedPlaceId}) {
                 </div>
             </div>
 
-            <div className="mb-5 flex gap-3 overflow-x-auto scrollbar-none">
+            <div className="mb-5 flex gap-3 overflow-x-auto scrollbar-none"> {/* show public outings */}
                 {Array.from({ length: 8 }).map((_, i) => (
                     <div
                         key={i}
@@ -70,10 +75,13 @@ export default function PlaceCard({flyUser, selectedPlaceId}) {
 
             <p className="mb-5 truncate text-[13px] text-white/55">{place.formattedAddress}</p>
 
-            <button className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D9916B] text-sm font-medium text-white transition hover:opacity-90">
+            {isAuthenticated && <button className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D9916B] text-sm font-medium text-white transition hover:opacity-90"
+                onClick={() => setShowCreateOuting(true)}>
                 <span className="text-lg">+</span>
                 Add Outing
-            </button>
+            </button>}
+
+            {showCreateOuting && <AddOutingModal place={place} setShowCreateOuting={setShowCreateOuting}/>}
         </div>
     ) : <PlaceCardSkeleton/>
 }

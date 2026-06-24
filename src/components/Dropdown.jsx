@@ -26,13 +26,15 @@ export default function Dropdown() {
                 className=" overflow-hidden w-0 opacity-0 transition-all duration-300 ease-out group-hover:w-[120px] group-hover:opacity-100">
                 {isAuthenticated ? (
                     <button
-                        className=" flex h-11 w-[120px] items-center gap-3 rounded-full border border-white/10 bg-[rgba(18,18,22,0.92)] px-4 whitespace-nowrap" >
+                        className=" flex h-11 w-[120px] items-center gap-3 rounded-full border border-white/10 bg-[rgba(18,18,22,0.92)] px-4 whitespace-nowrap" 
+                        onClick={logoutHandler}>
                         <LogOut size={16} className="text-[#ff7b7b]" />
                         <span className="text-[#ff7b7b]">Logout</span>
                     </button>
                 ) : (
                     <button
-                        className=" flex h-11 w-[120px] items-center gap-3 rounded-full border border-white/10 bg-[rgba(18,18,22,0.92)] px-4 whitespace-nowrap ">
+                        className=" flex h-11 w-[120px] items-center gap-3 rounded-full border border-white/10 bg-[rgba(18,18,22,0.92)] px-4 whitespace-nowrap "
+                        onClick={() => navigate('/auth')}>
                         <LogIn size={16} className="text-[#7EE8C1]" />
                         <span className="text-[#7EE8C1]">Login</span>
                     </button>

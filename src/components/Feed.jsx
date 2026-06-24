@@ -1,10 +1,10 @@
 import profile from '../assets/profile.png'
-export default function Feed({ followingList, setUser }){ //show outings 
-    console.log(followingList)
+export default function Feed({ outings, setUser }){ //show outings 
+    console.log(outings)
     return (
         <>
-        {
-            followingList.map((user, index) => (
+        {/* {
+            outings.map((outing, index) => (
                 <div
                     key={index}
                     className="flex flex-col items-center gap-1"
@@ -23,7 +23,8 @@ export default function Feed({ followingList, setUser }){ //show outings
                     </p>
                 </div>
             ))
-        }
+        } */}
+        <>hey</>
         </>
     )
 }

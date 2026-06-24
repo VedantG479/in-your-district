@@ -1,4 +1,4 @@
-import { Client, ID, TablesDB } from "appwrite"
+import { Client, ID, Query, TablesDB } from "appwrite"
 import config from "../config/config"
 
 class Users{
@@ -28,6 +28,29 @@ class Users{
             config.appwriteDatabaseID, 
             config.appwriteUsersTableID, 
             userId
+        )
+    }
+
+    async checkUserPublic(userId){
+        try{
+            const user = await this.getUser(userId)
+            if(user.public) return true
+            return false
+        }
+        catch(error){
+            throw error
+        }
+    }
+
+    async searchUser(username, userId){
+        return this.tablesDB.listRows(
+            config.appwriteDatabaseID, 
+            config.appwriteUsersTableID, 
+            [
+                Query.startsWith('username',username),
+                Query.limit(5),
+                Query.notContains('$id', userId)
+            ]
         )
     }
 }
